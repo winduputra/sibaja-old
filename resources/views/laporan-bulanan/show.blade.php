@@ -435,25 +435,38 @@
             <p class="laporan-bulanan-meta">{{ $report['bulan'] }} {{ $report['tahun'] }}@if (! $isDynamicKatalogView && ! $isDynamicEKontrakView && ! $isDynamicPencatatanNonTenderView && ! $isDynamicPencatatanSwakelolaView && ! $isDynamicRupView && ($report['range'] ?? null)) · Rentang {{ $report['range'] }}@endif</p>
         </div>
 
-        <form method="GET" action="{{ route('laporan-bulanan.show', ['sheet' => $report['sheetSlug']]) }}" class="laporan-bulanan-filter" aria-label="Filter Laporan Bulanan">
-            <div>
-                <label for="tahun" class="form-label mb-1 fw-semibold">Tahun</label>
-                <select id="tahun" name="tahun" class="form-select form-select-sm">
-                    @foreach ($yearOptions as $yearOption)
-                        <option value="{{ $yearOption }}" {{ (int) $filters['tahun'] === (int) $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="bulan" class="form-label mb-1 fw-semibold">Bulan</label>
-                <select id="bulan" name="bulan" class="form-select form-select-sm">
-                    @foreach ($filters['months'] as $month)
-                        <option value="{{ $month }}" {{ $filters['bulan'] === $month ? 'selected' : '' }}>{{ $month }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm shadow-sm">Tampilkan</button>
-        </form>
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <form method="GET" action="{{ route('laporan-bulanan.show', ['sheet' => $report['sheetSlug']]) }}" class="laporan-bulanan-filter" aria-label="Filter Laporan Bulanan">
+                <div>
+                    <label for="tahun" class="form-label mb-1 fw-semibold">Tahun</label>
+                    <select id="tahun" name="tahun" class="form-select form-select-sm">
+                        @foreach ($yearOptions as $yearOption)
+                            <option value="{{ $yearOption }}" {{ (int) $filters['tahun'] === (int) $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="bulan" class="form-label mb-1 fw-semibold">Bulan</label>
+                    <select id="bulan" name="bulan" class="form-select form-select-sm">
+                        @foreach ($filters['months'] as $month)
+                            <option value="{{ $month }}" {{ $filters['bulan'] === $month ? 'selected' : '' }}>{{ $month }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm shadow-sm">Tampilkan</button>
+            </form>
+
+            @if ($isDynamicRupView || $isDynamicKatalogView || $isDynamicEKontrakView || $isDynamicPencatatanNonTenderView || $isDynamicPencatatanSwakelolaView)
+                <div class="d-flex flex-wrap gap-2" aria-label="Unduh Laporan Bulanan">
+                    <a href="{{ route('laporan-bulanan.export-pdf', ['sheet' => $report['sheetSlug'], 'tahun' => $filters['tahun'], 'bulan' => $filters['bulan']]) }}" class="btn btn-danger btn-sm shadow-sm">
+                        Unduh PDF
+                    </a>
+                    <a href="{{ route('laporan-bulanan.export-excel', ['sheet' => $report['sheetSlug'], 'tahun' => $filters['tahun'], 'bulan' => $filters['bulan']]) }}" class="btn btn-success btn-sm shadow-sm">
+                        Unduh Excel
+                    </a>
+                </div>
+            @endif
+        </div>
     </div>
 
     @if ($isDynamicRupView)

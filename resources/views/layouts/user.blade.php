@@ -332,7 +332,6 @@
                 'pencatatan-swakelola' => 'Pencatatan Swakelola',
                 'pencatatan-non-tender' => 'Pencatatan Non Tender',
                 'katalog' => 'Katalog',
-                'loka-pasar' => 'Loka Pasar',
             ];
           @endphp
           <a class="nav-link dropdown-toggle {{ request()->routeIs('laporan-bulanan.*') ? 'active' : '' }}"

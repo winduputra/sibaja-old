@@ -8,7 +8,8 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Login page is temporarily disabled (Desember 2026 revision):
+     * the root URL auto-logs in the default user and redirects to /home.
      *
      * @return void
      */
@@ -16,6 +17,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirect(route('home'));
+        $this->assertAuthenticated();
     }
 }

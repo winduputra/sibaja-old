@@ -54,7 +54,7 @@ class LaporanBulananTest extends TestCase
         $this->assertSame(1, substr_count($content, '<caption>'));
     }
 
-    public function test_production_layout_renders_six_laporan_bulanan_nav_links_and_active_current_child(): void
+    public function test_production_layout_renders_five_laporan_bulanan_nav_links_and_active_current_child(): void
     {
         // Given
         $user = $this->makeUser();
@@ -65,7 +65,6 @@ class LaporanBulananTest extends TestCase
             'pencatatan-swakelola' => 'Pencatatan Swakelola',
             'pencatatan-non-tender' => 'Pencatatan Non Tender',
             'katalog' => 'Katalog',
-            'loka-pasar' => 'Loka Pasar',
         ];
 
         // When
@@ -83,6 +82,23 @@ class LaporanBulananTest extends TestCase
             $response->assertSee('href="' . route('laporan-bulanan.show', ['sheet' => $slug]) . '"', false);
             $response->assertSee($label);
         }
+
+        // Loka Pasar is temporarily disabled (Desember 2026 revision).
+        $response->assertDontSee('Loka Pasar');
+
+        // Export buttons must be available for every dynamic report.
+        $response->assertSee('Unduh PDF');
+        $response->assertSee('Unduh Excel');
+        $response->assertSee('href="' . e(route('laporan-bulanan.export-pdf', [
+            'sheet' => 'katalog',
+            'tahun' => '2026',
+            'bulan' => 'Agustus',
+        ])) . '"', false);
+        $response->assertSee('href="' . e(route('laporan-bulanan.export-excel', [
+            'sheet' => 'katalog',
+            'tahun' => '2026',
+            'bulan' => 'Agustus',
+        ])) . '"', false);
 
         $response->assertSee('dropdown-item px-3 py-2 rounded-2 active"', false);
         $response->assertSee('Rekapitulasi Katalog Elektronik');

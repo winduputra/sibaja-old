@@ -42,10 +42,21 @@ Route::post('/', [AuthController::class, 'login'])->middleware('guest')->name('l
 Route::get('/graph-report', [FrontController::class, 'report'])->name('report');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/home', [HomeController::class, 'index'])->middleware('auth')->name('home');
+// "loka-pasar" is temporarily disabled (Desember 2026 revision) because its report is still erroring.
 Route::get('/laporan-bulanan/{sheet}', [LaporanBulananController::class, 'show'])
     ->middleware('auth')
-    ->where('sheet', 'rup|e-kontrak|pencatatan-swakelola|pencatatan-non-tender|katalog|loka-pasar')
+    ->where('sheet', 'rup|e-kontrak|pencatatan-swakelola|pencatatan-non-tender|katalog')
     ->name('laporan-bulanan.show');
+
+Route::get('/laporan-bulanan/{sheet}/export-pdf', [LaporanBulananController::class, 'exportPdf'])
+    ->middleware('auth')
+    ->where('sheet', 'rup|e-kontrak|pencatatan-swakelola|pencatatan-non-tender|katalog')
+    ->name('laporan-bulanan.export-pdf');
+
+Route::get('/laporan-bulanan/{sheet}/export-excel', [LaporanBulananController::class, 'exportExcel'])
+    ->middleware('auth')
+    ->where('sheet', 'rup|e-kontrak|pencatatan-swakelola|pencatatan-non-tender|katalog')
+    ->name('laporan-bulanan.export-excel');
 
 Route::view('/realisasi/swakelola', 'placeholders.not-created', [
     'title' => 'Realisasi Swakelola',
