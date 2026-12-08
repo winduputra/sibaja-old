@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Services\Concerns\SummarizesBulananRows;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class PencatatanNonTenderBulananReportService
 {
+    use SummarizesBulananRows;
+
     private const KLPD_CODE = 'D264';
     private const MONTHS = [
         'Januari' => 1,
@@ -36,6 +39,8 @@ class PencatatanNonTenderBulananReportService
         $planning = $this->planningByOrganization($tahun);
         $transactions = $this->transactionsByOrganization($tahun, $yearStart, $selectedMonthStart, $nextMonthStart);
 
+        $rows = $this->mergeRows($katalogReport['rows'], $planning, $transactions);
+
         return [
             'sheetSlug' => 'pencatatan-non-tender',
             'sheetTitle' => 'Pencatatan Non Tender',
@@ -43,7 +48,8 @@ class PencatatanNonTenderBulananReportService
             'bulan' => $bulan,
             'priorPeriodLabel' => $this->priorPeriodLabel($selectedMonthStart),
             'selectedPeriodLabel' => "{$bulan} {$tahun}",
-            'rows' => $this->mergeRows($katalogReport['rows'], $planning, $transactions),
+            'rows' => $rows,
+            'summary' => $this->summarizeRows($rows),
         ];
     }
 

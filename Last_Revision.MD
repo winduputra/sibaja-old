@@ -61,6 +61,31 @@ Dokumen ini mencatat seluruh perubahan yang dilakukan pada revisi Desember 2026.
   - `loka-pasar` dihapus dari pola `where('sheet', ...)` pada route laporan bulanan, sehingga URL `/laporan-bulanan/loka-pasar` sekarang menghasilkan **404**.
 - Kode/service Loka Pasar tidak dihapus, sehingga dapat diaktifkan kembali nanti dengan mengembalikan entri pada nav dan pola route.
 
+### 2c. Baris TOTAL pada tabel Katalog, Pencatatan Non Tender, dan Pencatatan Swakelola
+
+**Tujuan:** Menampilkan baris jumlah (TOTAL) seperti pada submenu RUP dan E-Kontrak.
+
+**Perubahan:**
+- `app/Services/Concerns/SummarizesBulananRows.php` **(baru)**
+  - Trait yang menjumlahkan `planningBudget`, `priorAmount`, `selectedAmount`, `cumulativeAmount`, lalu menghitung ulang persentase kumulatif (tertimbang, 2 desimal).
+- `app/Services/KatalogBulananReportService.php`
+- `app/Services/PencatatanNonTenderBulananReportService.php`
+- `app/Services/PencatatanSwakelolaBulananReportService.php`
+  - Menambahkan key `summary` pada hasil `report()`.
+- `resources/views/laporan-bulanan/show.blade.php`
+  - Menambahkan `<tfoot>` TOTAL pada tabel Katalog dan tabel Pencatatan (Non Tender & Swakelola).
+- `app/Services/LaporanBulananExportService.php`
+  - Ekspor PDF/Excel ikut menampilkan baris TOTAL; sebelumnya Katalog diekspor tanpa total.
+- `tests/Unit/Services/BulananReportSummaryTest.php` **(baru)**
+  - Menguji penjumlahan dan perhitungan persentase, termasuk kasus pagu 0.
+- `tests/Feature/LaporanBulananTest.php`
+  - Mock laporan Katalog dilengkapi `summary`; menambahkan verifikasi `<tfoot>`/TOTAL.
+
+**Verifikasi data (periode Agustus 2026):**
+- Katalog: total pagu Rp997.256.825.135,00; kumulatif Rp259.349.802.043,00; 26,01%.
+- Pencatatan Non Tender: total pagu Rp3.288.336.000,00; kumulatif Rp107.676.043,00; 3,27%.
+- Pencatatan Swakelola: total pagu Rp802.748.108.503,00; kumulatif Rp897.930.498,00; 0,11%.
+
 ---
 
 ## 3. Perbaikan error `1406 Data too long for column`
@@ -88,13 +113,37 @@ Dokumen ini mencatat seluruh perubahan yang dilakukan pada revisi Desember 2026.
 
 **Langkah deploy di server (Docker):**
 ```bash
-# sesuaikan "php" dengan nama container aplikasi di server
-docker exec -it php php artisan migrate --force
-docker exec -it php php artisan view:clear
-docker exec -it php php artisan inaproc:sync-pencatatan-swakelola
+# cek apakah migration sudah tercatat (harus muncul "widen_swakelola_realisasi_text_columns")
+docker exec -it sibaja-app php artisan migrate:status | grep widen_swakelola
+
+docker exec -it sibaja-app php artisan migrate --force
+docker exec -it sibaja-app php artisan view:clear
+docker exec -it sibaja-app php artisan inaproc:sync-pencatatan-swakelola --tahun=2026 --type=all
 ```
 
-> Migration **wajib** dijalankan sebelum menjalankan ulang sync, jika tidak error 1406 akan tetap muncul.
+Verifikasi tipe kolom setelah migrate (harus `text` / `longtext`):
+```bash
+docker exec -it sibaja-app php artisan tinker --execute="dump(DB::select(\"SHOW COLUMNS FROM swakelola_realisasi WHERE Field IN ('dok_realisasi','no_realisasi','jenis_realisasi','nama_pelaksana','nama_satker','nama_ppk','ket_realisasi')\"));"
+```
+
+> Migration **wajib** dijalankan sebelum menjalankan ulang sync. Jika error
+> `1406 Data too long for column 'dok_realisasi'` masih muncul, artinya file
+> migration belum ikut ter-deploy atau `php artisan migrate` belum dijalankan
+> di container yang memakai database tersebut (cek dengan `migrate:status`).
+
+**Hotfix manual (jika migration belum bisa dijalankan):**
+```sql
+ALTER TABLE swakelola_realisasi
+  MODIFY dok_realisasi TEXT NULL,
+  MODIFY jenis_realisasi TEXT NULL,
+  MODIFY no_realisasi TEXT NULL,
+  MODIFY nama_pelaksana TEXT NULL,
+  MODIFY nama_satker TEXT NULL,
+  MODIFY nama_ppk TEXT NULL,
+  MODIFY ket_realisasi LONGTEXT NULL;
+```
+Setelah hotfix manual, tetap jalankan `php artisan migrate --force` agar status
+migration tercatat (migration bersifat idempotent untuk `ALTER ... MODIFY`).
 
 ---
 
@@ -112,6 +161,10 @@ docker exec -it php php artisan inaproc:sync-pencatatan-swakelola
   - `GET /` → auto-login user id 2 → redirect `/home`.
   - `GET /laporan-bulanan/rup` → 200 tanpa login manual.
   - `GET /laporan-bulanan/loka-pasar` → 404.
+- Uji baris TOTAL Katalog, Pencatatan Non Tender, dan Pencatatan Swakelola:
+  - Ketiga halaman status 200 dan menampilkan `<tfoot>` TOTAL.
+  - Nilai total sama dengan penjumlahan seluruh baris (dicek langsung dari report service).
+- `php artisan test --filter=BulananReportSummaryTest`: 2 lulus.
 - `php artisan test --filter=LaporanBulananTest`: 8 lulus, 4 gagal.
   - 4 kegagalan tersebut **sudah ada sebelum revisi ini** (test lama masih mengharapkan format workbook lama / key `range`, `available`, `priorPeriodLabel`), tidak berkaitan dengan perubahan revisi dan tidak diubah.
 - `tests/Feature/ExampleTest.php` diperbarui: karena login dinonaktifkan, `GET /` sekarang diharapkan redirect ke `/home` dan user otomatis terautentikasi (sebelumnya mengharapkan status 200). Test ini lulus.
@@ -123,6 +176,10 @@ docker exec -it php php artisan inaproc:sync-pencatatan-swakelola
 **Diubah:**
 - `app/Http/Controllers/FrontController.php`
 - `app/Http/Controllers/LaporanBulananController.php`
+- `app/Services/KatalogBulananReportService.php`
+- `app/Services/PencatatanNonTenderBulananReportService.php`
+- `app/Services/PencatatanSwakelolaBulananReportService.php`
+- `app/Services/LaporanBulananExportService.php`
 - `routes/web.php`
 - `resources/views/layouts/user.blade.php`
 - `resources/views/laporan-bulanan/show.blade.php`
@@ -130,7 +187,9 @@ docker exec -it php php artisan inaproc:sync-pencatatan-swakelola
 - `tests/Feature/ExampleTest.php`
 
 **Baru:**
+- `app/Services/Concerns/SummarizesBulananRows.php`
 - `app/Services/LaporanBulananExportService.php`
 - `resources/views/laporan-bulanan/export-pdf.blade.php`
 - `database/migrations/2026_12_07_000001_widen_swakelola_realisasi_text_columns.php`
+- `tests/Unit/Services/BulananReportSummaryTest.php`
 - `Last_Revision.MD` (dokumen ini)

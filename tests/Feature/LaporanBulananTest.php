@@ -130,6 +130,8 @@ class LaporanBulananTest extends TestCase
         $response->assertSee('Biro B');
         $response->assertSee('Rp1.500,00');
         $response->assertSee('66,67%');
+        $response->assertSee('<tfoot>', false);
+        $response->assertSee('TOTAL');
         $response->assertDontSee('<caption>Katalog · Agustus 2026</caption>', false);
     }
 
@@ -360,6 +362,13 @@ class LaporanBulananTest extends TestCase
                     'cumulativeAmount' => 1000.0,
                     'percentage' => 66.67,
                 ]],
+                'summary' => [
+                    'planningBudget' => 1500.0,
+                    'priorAmount' => 300.0,
+                    'selectedAmount' => 700.0,
+                    'cumulativeAmount' => 1000.0,
+                    'percentage' => 66.67,
+                ],
             ]);
         $this->app->instance(KatalogBulananReportService::class, $service);
     }

@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Services\Concerns\SummarizesBulananRows;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class PencatatanSwakelolaBulananReportService
 {
+    use SummarizesBulananRows;
+
     private const KLPD_CODE = 'D264';
     private const MONTHS = [
         'Januari' => 1,
@@ -37,6 +40,8 @@ class PencatatanSwakelolaBulananReportService
         $organizationCodes = $this->organizationCodesByName($tahun);
         $transactions = $this->transactionsByOrganization($tahun, $yearStart, $selectedMonthStart, $nextMonthStart);
 
+        $rows = $this->mergeRows($katalogReport['rows'], $planning, $organizationCodes, $transactions);
+
         return [
             'sheetSlug' => 'pencatatan-swakelola',
             'sheetTitle' => 'Pencatatan Swakelola',
@@ -44,7 +49,8 @@ class PencatatanSwakelolaBulananReportService
             'bulan' => $bulan,
             'priorPeriodLabel' => $this->priorPeriodLabel($selectedMonthStart),
             'selectedPeriodLabel' => "{$bulan} {$tahun}",
-            'rows' => $this->mergeRows($katalogReport['rows'], $planning, $organizationCodes, $transactions),
+            'rows' => $rows,
+            'summary' => $this->summarizeRows($rows),
         ];
     }
 

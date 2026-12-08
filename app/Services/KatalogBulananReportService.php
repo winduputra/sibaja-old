@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Services\Concerns\SummarizesBulananRows;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class KatalogBulananReportService
 {
+    use SummarizesBulananRows;
+
     private const KLPD_CODE = 'D264';
     private const KLPD_NAME = 'Provinsi Lampung';
     private const ALLOWED_STATUSES = [
@@ -43,6 +46,8 @@ class KatalogBulananReportService
             $nextMonthStart
         );
 
+        $rows = $this->mergeRows($planningByOrganization, $transactionsByOrganization);
+
         return [
             'sheetSlug' => 'katalog',
             'sheetTitle' => 'Katalog',
@@ -50,7 +55,8 @@ class KatalogBulananReportService
             'bulan' => $bulan,
             'priorPeriodLabel' => $this->priorPeriodLabel($selectedMonthStart),
             'selectedPeriodLabel' => "{$bulan} {$tahun}",
-            'rows' => $this->mergeRows($planningByOrganization, $transactionsByOrganization),
+            'rows' => $rows,
+            'summary' => $this->summarizeRows($rows),
         ];
     }
 

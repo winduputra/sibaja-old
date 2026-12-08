@@ -571,6 +571,16 @@
                             </tr>
                         @endforelse
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="2" class="text-center">TOTAL</th>
+                            <td class="text-end laporan-bulanan-katalog-number">{{ $formatMoney($report['summary']['planningBudget'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-katalog-number">{{ $formatMoney($report['summary']['priorAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-katalog-number">{{ $formatMoney($report['summary']['selectedAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-katalog-number">{{ $formatMoney($report['summary']['cumulativeAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-katalog-number">{{ $formatPercentage($report['summary']['percentage'] ?? 0) }}</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
             <p class="laporan-bulanan-katalog-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom</p>
@@ -703,6 +713,16 @@
                             </tr>
                         @endforelse
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="2" class="text-center">TOTAL</th>
+                            <td class="text-end laporan-bulanan-dynamic-number">{{ $formatMoney($report['summary']['planningBudget'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-dynamic-number">{{ $formatMoney($report['summary']['priorAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-dynamic-number">{{ $formatMoney($report['summary']['selectedAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-dynamic-number">{{ $formatMoney($report['summary']['cumulativeAmount'] ?? 0) }}</td>
+                            <td class="text-end laporan-bulanan-dynamic-number">{{ $formatPercentage($report['summary']['percentage'] ?? 0) }}</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
             <p class="laporan-bulanan-dynamic-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom</p>

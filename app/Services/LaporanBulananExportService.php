@@ -112,6 +112,7 @@ class LaporanBulananExportService
     private function katalogTable(int $tahun, string $bulan): array
     {
         $report = $this->katalogService->report($tahun, $bulan);
+        $summary = $report['summary'];
 
         return $this->buildTable(
             $report,
@@ -133,7 +134,15 @@ class LaporanBulananExportService
                 $row['cumulativeAmount'],
                 $row['percentage'],
             ], $report['rows']),
-            null
+            [
+                '',
+                'TOTAL',
+                $summary['planningBudget'],
+                $summary['priorAmount'],
+                $summary['selectedAmount'],
+                $summary['cumulativeAmount'],
+                $summary['percentage'],
+            ]
         );
     }
 
@@ -192,17 +201,7 @@ class LaporanBulananExportService
 
     private function pencatatanTable(array $report): array
     {
-        $planning = 0.0;
-        $prior = 0.0;
-        $selected = 0.0;
-        $cumulative = 0.0;
-
-        foreach ($report['rows'] as $row) {
-            $planning += $row['planningBudget'];
-            $prior += $row['priorAmount'];
-            $selected += $row['selectedAmount'];
-            $cumulative += $row['cumulativeAmount'];
-        }
+        $summary = $report['summary'];
 
         return $this->buildTable(
             $report,
@@ -227,11 +226,11 @@ class LaporanBulananExportService
             [
                 '',
                 'TOTAL',
-                $planning,
-                $prior,
-                $selected,
-                $cumulative,
-                $planning > 0 ? round(($cumulative / $planning) * 100, 2) : 0.0,
+                $summary['planningBudget'],
+                $summary['priorAmount'],
+                $summary['selectedAmount'],
+                $summary['cumulativeAmount'],
+                $summary['percentage'],
             ]
         );
     }
