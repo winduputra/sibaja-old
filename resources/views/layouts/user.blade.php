@@ -321,9 +321,6 @@
             <li><a class="dropdown-item px-3 py-2 rounded-2 {{ request()->routeIs('monitoring.progress-pengadaan.penilaian-penyedia') ? 'active' : '' }}" href="{{ route('monitoring.progress-pengadaan.penilaian-penyedia') }}">Penilaian Penyedia</a></li>
           </ul>
         </li>
-        <li class="nav-item">
-          <a class="nav-link {{ request()->routeIs('rekapitulasi-nasional') ? 'active' : '' }}" href="{{ route('rekapitulasi-nasional') }}">Rekapitulasi Nasional</a>
-        </li>
         <li class="nav-item dropdown position-relative">
           @php
             $laporanBulananSheets = [
@@ -334,7 +331,7 @@
                 'katalog' => 'Katalog',
             ];
           @endphp
-          <a class="nav-link dropdown-toggle {{ request()->routeIs('laporan-bulanan.*') ? 'active' : '' }}"
+          <a class="nav-link dropdown-toggle {{ request()->routeIs('laporan-bulanan.*') || request()->routeIs('rekapitulasi-nasional*') ? 'active' : '' }}"
              href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             Laporan Bulanan
           </a>
@@ -347,6 +344,12 @@
                 </a>
               </li>
             @endforeach
+            <li>
+              <a class="dropdown-item px-3 py-2 rounded-2 {{ request()->routeIs('rekapitulasi-nasional*') ? 'active' : '' }}"
+                 href="{{ route('rekapitulasi-nasional') }}">
+                Rekapitulasi Nasional
+              </a>
+            </li>
           </ul>
         </li>
         <li class="nav-item">

@@ -86,6 +86,20 @@ Dokumen ini mencatat seluruh perubahan yang dilakukan pada revisi Desember 2026.
 - Pencatatan Non Tender: total pagu Rp3.288.336.000,00; kumulatif Rp107.676.043,00; 3,27%.
 - Pencatatan Swakelola: total pagu Rp802.748.108.503,00; kumulatif Rp897.930.498,00; 0,11%.
 
+### 2d. Menu Rekapitulasi Nasional dipindah ke submenu Laporan Bulanan
+
+**Tujuan:** Rekapitulasi Nasional diakses dari dropdown Laporan Bulanan, tepat di bawah Katalog.
+
+**Perubahan:**
+- `resources/views/layouts/user.blade.php`
+  - Item nav utama "Rekapitulasi Nasional" dihapus.
+  - Menambahkan item "Rekapitulasi Nasional" di dropdown Laporan Bulanan setelah daftar submenu (posisi tepat di bawah Katalog), mengarah ke `route('rekapitulasi-nasional')`.
+  - Status aktif dropdown sekarang juga menyala saat berada di halaman Rekapitulasi Nasional.
+- `tests/Feature/LaporanBulananTest.php`
+  - Menambahkan verifikasi bahwa link Rekapitulasi Nasional berada setelah Katalog di dropdown.
+
+**Catatan:** Route, controller, dan halaman Rekapitulasi Nasional tidak berubah; hanya lokasi menunya.
+
 ---
 
 ## 3. Perbaikan error `1406 Data too long for column`
@@ -164,6 +178,7 @@ migration tercatat (migration bersifat idempotent untuk `ALTER ... MODIFY`).
 - Uji baris TOTAL Katalog, Pencatatan Non Tender, dan Pencatatan Swakelola:
   - Ketiga halaman status 200 dan menampilkan `<tfoot>` TOTAL.
   - Nilai total sama dengan penjumlahan seluruh baris (dicek langsung dari report service).
+- Uji navigasi Rekapitulasi Nasional: link tampil di dropdown Laporan Bulanan setelah Katalog; test nav lulus (1 passed).
 - `php artisan test --filter=BulananReportSummaryTest`: 2 lulus.
 - `php artisan test --filter=LaporanBulananTest`: 8 lulus, 4 gagal.
   - 4 kegagalan tersebut **sudah ada sebelum revisi ini** (test lama masih mengharapkan format workbook lama / key `range`, `available`, `priorPeriodLabel`), tidak berkaitan dengan perubahan revisi dan tidak diubah.

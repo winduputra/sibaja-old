@@ -86,6 +86,10 @@ class LaporanBulananTest extends TestCase
         // Loka Pasar is temporarily disabled (Desember 2026 revision).
         $response->assertDontSee('Loka Pasar');
 
+        // Rekapitulasi Nasional is now a child of Laporan Bulanan, right after Katalog.
+        $response->assertSeeInOrder(['Katalog', 'Rekapitulasi Nasional']);
+        $response->assertSee('href="' . route('rekapitulasi-nasional') . '"', false);
+
         // Export buttons must be available for every dynamic report.
         $response->assertSee('Unduh PDF');
         $response->assertSee('Unduh Excel');
