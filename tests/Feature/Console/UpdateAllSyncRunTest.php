@@ -237,7 +237,14 @@ class UpdateAllSyncRunTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-rup',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static function (array $options): bool {
+                    $expected = ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines'];
+                    ksort($options);
+                    ksort($expected);
+
+                    return $options === $expected;
+                }),
+                null
             )
             ->andReturn(1);
 
@@ -277,11 +284,20 @@ class UpdateAllSyncRunTest extends TestCase
     private function expectModuleCalls(array $calls): void
     {
         foreach ($calls as [$command, $options]) {
+            $expected = $options;
+            $expected['--progress'] = 'lines';
+
             Artisan::shouldReceive('call')
                 ->once()
                 ->with(
                     $command,
-                    Mockery::on(static fn (array $actualOptions): bool => $actualOptions === $options)
+                    Mockery::on(static function (array $actualOptions) use ($expected): bool {
+                        ksort($actualOptions);
+                        ksort($expected);
+
+                        return $actualOptions === $expected;
+                    }),
+                    null
                 )
                 ->andReturn(0)
                 ->ordered();

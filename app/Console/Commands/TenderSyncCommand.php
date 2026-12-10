@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\DestructiveApiImportRefresh;
+use App\Console\Commands\Concerns\InteractsWithSyncProgress;
 use App\Models\KontrakData;
 use App\Models\TenderPengumumanData;
 use App\Models\TenderSelesaiNilaiData;
@@ -14,8 +15,9 @@ use RuntimeException;
 class TenderSyncCommand extends Command
 {
     use DestructiveApiImportRefresh;
+    use InteractsWithSyncProgress;
 
-    protected $signature = 'inaproc:sync-tender {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0}';
+    protected $signature = 'inaproc:sync-tender {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--progress=lines}';
     protected $description = 'Sync Tender (Pengumuman, EkontrakKontrak, SelesaiNilai) from INAPROC API';
 
     protected $synced = 0;
@@ -27,6 +29,7 @@ class TenderSyncCommand extends Command
 
     public function handle()
     {
+        $this->bootSyncProgress('Tender');
         $this->dryRun = $this->option('dry-run');
         $this->limit = (int) $this->option('limit');
         $type = $this->option('type');

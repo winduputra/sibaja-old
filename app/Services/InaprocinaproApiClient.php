@@ -94,6 +94,9 @@ class InaprocinaproApiClient
         $totalItems = 0;
         $batchCount = 0;
         $cursor = $params['cursor'] ?? null;
+        $progress = app()->bound(SyncProgressReporter::class)
+            ? app(SyncProgressReporter::class)
+            : null;
 
         // Remove cursor from params if provided (will be set per iteration)
         unset($params['cursor']);
@@ -104,8 +107,16 @@ class InaprocinaproApiClient
                 $params['cursor'] = $cursor;
             }
 
+            $batchNumber = $batchCount + 1;
+
+            if ($progress) {
+                $progress->requestStarted($batchNumber, $cursor);
+            }
+
             // Make request
+            $requestStartedAt = microtime(true);
             $response = $this->request($endpoint, $params);
+            $requestSeconds = microtime(true) - $requestStartedAt;
 
             // Handle response - could be array or object with nested data
             if (!\is_array($response)) {
@@ -123,12 +134,35 @@ class InaprocinaproApiClient
                 $items = [];
             }
 
-            // Process batch with callback
-            if ($callback && !empty($items)) {
-                $callback($items);
+            $itemCount = \count($items);
+
+            if ($progress) {
+                $progress->responseReceived(
+                    $batchNumber,
+                    $itemCount,
+                    $totalItems + $itemCount,
+                    (bool) $hasMore,
+                    $requestSeconds
+                );
             }
 
-            $totalItems += \count($items);
+            // Process batch with callback
+            if ($callback && !empty($items)) {
+                $processingStartedAt = microtime(true);
+                $callback($items);
+                $processingSeconds = microtime(true) - $processingStartedAt;
+
+                if ($progress) {
+                    $progress->batchProcessed(
+                        $batchNumber,
+                        $itemCount,
+                        $totalItems + $itemCount,
+                        $processingSeconds
+                    );
+                }
+            }
+
+            $totalItems += $itemCount;
             $batchCount++;
 
             // Stop if no more results (has_more=false) or max batches reached

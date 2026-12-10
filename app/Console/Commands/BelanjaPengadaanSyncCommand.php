@@ -14,7 +14,7 @@ class BelanjaPengadaanSyncCommand extends Command
     private const SELECTOR = 'p.font-bold.tabular-nums';
     private const URL_TEMPLATE = 'https://data.inaproc.id/profil-pengadaan?tahun=2026&jenis=3&instansi=D264&satker=%s&view=Nilai';
 
-    protected $signature = 'inaproc:sync-belanja-pengadaan {--dry-run} {--limit=0} {--timeout=90}';
+    protected $signature = 'inaproc:sync-belanja-pengadaan {--dry-run} {--limit=0} {--timeout=90} {--progress=lines}';
     protected $description = 'Scrape per-satker Belanja Pengadaan values from rendered Inaproc pages';
 
     public function handle(InaprocRekapNasionalBrowser $browser): int

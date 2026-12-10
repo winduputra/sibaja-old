@@ -93,6 +93,21 @@ class LegacyApiRefreshContractTest extends TestCase
             $table->longText('response')->nullable();
             $table->timestamps();
         });
+
+        Schema::dropIfExists('api_sync_runs');
+        Schema::create('api_sync_runs', function (Blueprint $table): void {
+            $table->id();
+            $table->string('command')->default('update:all');
+            $table->string('status');
+            $table->boolean('is_global')->default(false);
+            $table->json('modules')->nullable();
+            $table->json('options')->nullable();
+            $table->string('failed_module')->nullable();
+            $table->text('error_message')->nullable();
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('finished_at')->nullable();
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
@@ -174,7 +189,18 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-rup',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines']),
+                null
+            )
+            ->andReturn(0)
+            ->ordered();
+
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with(
+                'inaproc:sync-belanja-pengadaan',
+                Mockery::on(static fn (array $options): bool => $options === ['--progress' => 'lines']),
+                null
             )
             ->andReturn(0)
             ->ordered();
@@ -183,7 +209,8 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-tender',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines']),
+                null
             )
             ->andReturn(0)
             ->ordered();
@@ -192,7 +219,8 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-non-tender',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines']),
+                null
             )
             ->andReturn(0)
             ->ordered();
@@ -201,7 +229,8 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-pencatatan-swakelola',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines']),
+                null
             )
             ->andReturn(0)
             ->ordered();
@@ -210,7 +239,18 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-ekatalog-v6',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--progress' => 'lines']),
+                null
+            )
+            ->andReturn(0)
+            ->ordered();
+
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with(
+                'inaproc:sync-rekap-nasional',
+                Mockery::on(static fn (array $options): bool => $options === ['--progress' => 'lines']),
+                null
             )
             ->andReturn(0)
             ->ordered();
@@ -276,7 +316,8 @@ class LegacyApiRefreshContractTest extends TestCase
             ->once()
             ->with(
                 'inaproc:sync-rup',
-                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all'])
+                Mockery::on(static fn (array $options): bool => $options === ['--tahun' => '2026', '--type' => 'all', '--progress' => 'lines']),
+                null
             )
             ->andReturn(1);
 

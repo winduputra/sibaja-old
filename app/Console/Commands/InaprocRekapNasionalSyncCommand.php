@@ -12,7 +12,7 @@ class InaprocRekapNasionalSyncCommand extends Command
 {
     use DestructiveApiImportRefresh;
 
-    protected $signature = 'inaproc:sync-rekap-nasional {--province=} {--dry-run} {--limit=0} {--timeout=}';
+    protected $signature = 'inaproc:sync-rekap-nasional {--province=} {--dry-run} {--limit=0} {--timeout=} {--progress=lines}';
     protected $description = 'Scrape Rekapitulasi Nasional from rendered Inaproc Streamlit pages using Playwright';
 
     public function handle(InaprocRekapNasionalBrowser $browser, InaprocRekapNasionalTextParser $parser): int

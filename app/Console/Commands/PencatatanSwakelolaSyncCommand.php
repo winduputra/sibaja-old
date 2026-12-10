@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\DestructiveApiImportRefresh;
+use App\Console\Commands\Concerns\InteractsWithSyncProgress;
 use App\Models\PencatatanSwakelola;
 use App\Models\SwakelolaRealisasi;
 use App\Services\InaprocinaproApiClient;
@@ -13,8 +14,9 @@ use Illuminate\Support\Facades\Schema;
 class PencatatanSwakelolaSyncCommand extends Command
 {
     use DestructiveApiImportRefresh;
+    use InteractsWithSyncProgress;
 
-    protected $signature = 'inaproc:sync-pencatatan-swakelola {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0}';
+    protected $signature = 'inaproc:sync-pencatatan-swakelola {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--progress=lines}';
     protected $description = 'Sync Pencatatan Swakelola realization from INAPROC API; planning uses local RUP data';
 
     private int $synced = 0;
@@ -26,6 +28,7 @@ class PencatatanSwakelolaSyncCommand extends Command
 
     public function handle(): int
     {
+        $this->bootSyncProgress('Pencatatan Swakelola');
         $this->dryRun = (bool) $this->option('dry-run');
         $this->limit = (int) $this->option('limit');
         $type = $this->option('type');

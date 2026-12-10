@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class UpdateAllCommand extends Command
 {
-    protected $signature = 'update:all {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--only=} {--skip=}';
+    protected $signature = 'update:all {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--only=} {--skip=} {--progress=lines}';
     protected $description = 'Sync ALL data from INAPROC API and rendered pages (RUP, Belanja Pengadaan, Tender, Non-Tender, Pencatatan Swakelola, E-Katalog, Rekap Nasional)';
 
     protected $totalSynced = 0;
@@ -29,6 +29,13 @@ class UpdateAllCommand extends Command
         $limit = (int) $this->option('limit');
         $only = $this->option('only');
         $skip = $this->option('skip');
+        $progress = (string) ($this->option('progress') ?: 'lines');
+
+        if (!in_array($progress, ['lines', 'quiet'], true)) {
+            $this->error("Invalid --progress value '{$progress}'. Use: lines or quiet.");
+            return Command::INVALID;
+        }
+
         $onlyModules = $this->parseModuleList($only);
         $skipModules = $this->parseModuleList($skip) ?? [];
         $syncRun = null;
@@ -38,6 +45,7 @@ class UpdateAllCommand extends Command
         $this->line("  - Year: " . ($allYears ? "ALL SUPPORTED YEARS" : $tahun));
         $this->line("  - Dry Run: " . ($dryRun ? "YES" : "NO"));
         $this->line("  - Limit: " . ($limit > 0 ? $limit : "UNLIMITED"));
+        $this->line("  - Progress: " . strtoupper($progress));
         if ($only) {
             $this->line("  - Only: " . $only);
         }
@@ -77,10 +85,11 @@ class UpdateAllCommand extends Command
                 $currentModule++;
                 $this->printModuleHeader($module['name'], $currentModule, $this->totalModules);
 
-                $options = $this->buildChildOptions($module, $tahun, $allYears, $dryRun, $limit);
+                $moduleStartedAt = microtime(true);
+                $options = $this->buildChildOptions($module, $tahun, $allYears, $dryRun, $limit, $progress);
 
                 try {
-                    $exitCode = Artisan::call($module['command'], $options);
+                    $exitCode = Artisan::call($module['command'], $options, $this->getOutput());
                 } catch (\Throwable $throwable) {
                     $this->failSyncRun($recorder, $syncRun, $key, $throwable->getMessage());
                     $this->error("❌ Error syncing {$module['name']}: " . $throwable->getMessage());
@@ -106,7 +115,8 @@ class UpdateAllCommand extends Command
                     return Command::FAILURE;
                 }
 
-                $this->info("✅ {$module['name']} synced successfully!");
+                $moduleSeconds = number_format(microtime(true) - $moduleStartedAt, 1, '.', '');
+                $this->info("✅ {$module['name']} synced successfully in {$moduleSeconds}s!");
 
                 $this->line("");
             }
@@ -206,7 +216,7 @@ class UpdateAllCommand extends Command
      * @param array<string, array{name: string, command: string, options: array<string, mixed>, passes_year_options?: bool}> $module
      * @return array<string, int|string|bool>
      */
-    protected function buildChildOptions(array $module, $tahun, bool $allYears, bool $dryRun, int $limit): array
+    protected function buildChildOptions(array $module, $tahun, bool $allYears, bool $dryRun, int $limit, string $progress = 'lines'): array
     {
         $passesYearOptions = $module['passes_year_options'] ?? true;
         $options = $passesYearOptions ? ['--tahun' => $tahun] : [];
@@ -214,6 +224,8 @@ class UpdateAllCommand extends Command
         foreach ($module['options'] as $optionKey => $optionValue) {
             $options['--' . $optionKey] = $optionValue;
         }
+
+        $options['--progress'] = $progress;
 
         if ($passesYearOptions && $allYears) {
             $options['--all-years'] = true;
@@ -372,7 +384,7 @@ class UpdateAllCommand extends Command
     {
         $this->line("");
         $this->info("┌────────────────────────────────────────────────┐");
-        $this->info("│ [{$current}/{$total}] {$name}");
+        $this->info("│ [{$current}/{$total}] {$name} (started " . date('H:i:s') . ")");
         $this->info("└────────────────────────────────────────────────┘");
     }
 

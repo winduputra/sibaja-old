@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\DestructiveApiImportRefresh;
+use App\Console\Commands\Concerns\InteractsWithSyncProgress;
 use App\Models\EkatalogV6Paket;
 use App\Services\InaprocinaproApiClient;
 use App\Transformers\EkatalogV6Transformer;
@@ -11,8 +12,9 @@ use Illuminate\Console\Command;
 class EkatalogV6SyncCommand extends Command
 {
     use DestructiveApiImportRefresh;
+    use InteractsWithSyncProgress;
 
-    protected $signature = 'inaproc:sync-ekatalog-v6 {--tahun=2026} {--all-years} {--dry-run} {--limit=0}';
+    protected $signature = 'inaproc:sync-ekatalog-v6 {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--progress=lines}';
     protected $description = 'Sync E-Katalog V6 Paket E-Purchasing from INAPROC API';
 
     protected $synced = 0;
@@ -24,6 +26,7 @@ class EkatalogV6SyncCommand extends Command
 
     public function handle()
     {
+        $this->bootSyncProgress('E-Katalog V6');
         $this->dryRun = $this->option('dry-run');
         $this->limit = (int) $this->option('limit');
         $allYears = $this->option('all-years');

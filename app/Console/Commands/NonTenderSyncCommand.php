@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\DestructiveApiImportRefresh;
+use App\Console\Commands\Concerns\InteractsWithSyncProgress;
 use App\Models\NonTenderPengumuman;
 use App\Models\NonTenderSelesai;
 use App\Models\NonTenderKontrak;
@@ -15,8 +16,9 @@ use Illuminate\Console\Command;
 class NonTenderSyncCommand extends Command
 {
     use DestructiveApiImportRefresh;
+    use InteractsWithSyncProgress;
 
-    protected $signature = 'inaproc:sync-non-tender {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0}';
+    protected $signature = 'inaproc:sync-non-tender {--type=all} {--tahun=2026} {--all-years} {--dry-run} {--limit=0} {--progress=lines}';
     protected $description = 'Sync Non-Tender data from INAPROC API';
 
     protected $synced = 0;
@@ -28,6 +30,7 @@ class NonTenderSyncCommand extends Command
 
     public function handle()
     {
+        $this->bootSyncProgress('Non-Tender');
         $this->dryRun = $this->option('dry-run');
         $this->limit = (int) $this->option('limit');
         $type = $this->option('type');
