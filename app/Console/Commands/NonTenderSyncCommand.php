@@ -165,7 +165,7 @@ class NonTenderSyncCommand extends Command
                         return;
                     }
 
-                    $required = ['hps', 'jenis_pengadaan', 'kd_nontender', 'kd_satker',
+                    $required = ['hps', 'jenis_pengadaan', 'kd_nontender',
                                'mtd_pemilihan', 'nama_paket', 'nama_satker', 'pagu', 'status_nontender'];
 
                     foreach ($required as $field) {
@@ -175,6 +175,12 @@ class NonTenderSyncCommand extends Command
                     }
 
                     $transformed = NonTenderTransformer::pengumuman($item, $tahun);
+
+                    if (!ctype_digit((string) $transformed['kd_nontender'])) {
+                        $this->warn("  Skipped malformed pengumuman: non-numeric kd_nontender ({$transformed['kd_nontender']})");
+                        $this->skipped++;
+                        continue;
+                    }
 
                     if (!$this->dryRun) {
                         NonTenderPengumuman::updateOrCreate(
@@ -215,7 +221,7 @@ class NonTenderSyncCommand extends Command
                         return;
                     }
 
-                    $required = ['hps', 'jenis_pengadaan', 'kd_nontender', 'kd_satker',
+                    $required = ['hps', 'jenis_pengadaan', 'kd_nontender',
                                'mtd_pemilihan', 'nama_paket', 'nama_satker', 'pagu', 'status_nontender'];
 
                     foreach ($required as $field) {
@@ -225,6 +231,12 @@ class NonTenderSyncCommand extends Command
                     }
 
                     $transformed = NonTenderTransformer::selesai($item, $tahun);
+
+                    if (!ctype_digit((string) $transformed['kd_nontender'])) {
+                        $this->warn("  Skipped malformed selesai: non-numeric kd_nontender ({$transformed['kd_nontender']})");
+                        $this->skipped++;
+                        continue;
+                    }
 
                     if (!$this->dryRun) {
                         NonTenderSelesai::updateOrCreate(
@@ -266,7 +278,7 @@ class NonTenderSyncCommand extends Command
                     }
 
                     // nilai_kontrak is optional - not all records have it
-                    $required = ['apakah_addendum', 'jenis_kontrak', 'kd_nontender', 'kd_satker',
+                    $required = ['apakah_addendum', 'jenis_kontrak', 'kd_nontender',
                                'mtd_pengadaan', 'nama_paket', 'nama_satker', 'status_kontrak', 'tgl_kontrak'];
 
                     foreach ($required as $field) {
@@ -276,6 +288,12 @@ class NonTenderSyncCommand extends Command
                     }
 
                     $transformed = NonTenderTransformer::ekontrakKontrak($item, $tahun);
+
+                    if (!ctype_digit((string) $transformed['kd_nontender'])) {
+                        $this->warn("  Skipped malformed ekontrak: non-numeric kd_nontender ({$transformed['kd_nontender']})");
+                        $this->skipped++;
+                        continue;
+                    }
 
                     if (!$this->dryRun) {
                         NonTenderKontrak::updateOrCreate(
@@ -316,7 +334,7 @@ class NonTenderSyncCommand extends Command
                         return;
                     }
 
-                    $required = ['kd_nontender_pct', 'kd_satker', 'nama_paket', 'nama_satker', 'pagu'];
+                    $required = ['kd_nontender_pct', 'nama_paket', 'nama_satker', 'pagu'];
 
                     foreach ($required as $field) {
                         if (!\array_key_exists($field, $item) || $item[$field] === null) {
@@ -325,6 +343,12 @@ class NonTenderSyncCommand extends Command
                     }
 
                     $transformed = NonTenderTransformer::pencatatan($item, $tahun);
+
+                    if (!ctype_digit((string) $transformed['kd_nontender_pct'])) {
+                        $this->warn("  Skipped malformed perencanaan: non-numeric kd_nontender_pct ({$transformed['kd_nontender_pct']})");
+                        $this->skipped++;
+                        continue;
+                    }
 
                     if (!$this->dryRun) {
                         PencatatanNonTender::updateOrCreate(
@@ -366,7 +390,7 @@ class NonTenderSyncCommand extends Command
                     }
 
                     // nilai_realisasi is optional - not all records have it
-                    $required = ['jenis_realisasi', 'kd_nontender_pct', 'kd_satker',
+                    $required = ['jenis_realisasi', 'kd_nontender_pct',
                                'nama_paket', 'nama_satker', 'pagu'];
 
                     foreach ($required as $field) {
@@ -376,6 +400,12 @@ class NonTenderSyncCommand extends Command
                     }
 
                     $transformed = NonTenderTransformer::pencatatanRealisasi($item, $tahun);
+
+                    if (!ctype_digit((string) $transformed['kd_nontender_pct'])) {
+                        $this->warn("  Skipped malformed realisasi: non-numeric kd_nontender_pct ({$transformed['kd_nontender_pct']})");
+                        $this->skipped++;
+                        continue;
+                    }
 
                     if (!$this->dryRun) {
                         $keys = [
