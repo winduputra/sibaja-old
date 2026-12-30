@@ -118,6 +118,7 @@
                 <th colspan="4">JENIS PEKERJAAN</th>
                 <th colspan="3">JUMLAH</th>
                 <th rowspan="2">EFISIENSI</th>
+                <th colspan="5">RUP TENDER</th>
               </tr>
               <tr>
                 <th class="small-heading">KONSTRUKSI</th>
@@ -127,6 +128,11 @@
                 <th class="small-heading">PAGU</th>
                 <th class="small-heading">HPS</th>
                 <th class="small-heading">NILAI TERKONTRAK</th>
+                <th class="small-heading" title="Jumlah paket RUP dengan metode Tender (RUP aktif)">RUP</th>
+                <th class="small-heading" title="RUP yang sudah terealisasi">TEREALISASI</th>
+                <th class="small-heading" title="Realisasi dengan status paket selesai">SELESAI</th>
+                <th class="small-heading" title="Realisasi dengan status paket berlangsung">BERLANGSUNG</th>
+                <th class="small-heading" title="RUP yang belum terealisasi">BELUM</th>
               </tr>
             </thead>
             <tbody>
@@ -156,6 +162,11 @@
                   <td class="text-end">{{ format_hps_pagu($item['hps']) }}</td>
                   <td class="text-end">{{ moneyFormat($item['nilai_terkontrak']) }}</td>
                   <td class="text-end">{{ moneyFormat($item['efficiency']) }}</td>
+                  <td class="text-center">{{ $item['rup_tender'] }}</td>
+                  <td class="text-center">{{ $item['rup_terealisasi'] }}</td>
+                  <td class="text-center">{{ $item['realisasi_selesai'] }}</td>
+                  <td class="text-center">{{ $item['realisasi_berlangsung'] }}</td>
+                  <td class="text-center fw-bold {{ $item['rup_belum'] > 0 ? 'text-danger' : '' }}">{{ $item['rup_belum'] }}</td>
                 </tr>
               @endforeach
             </tbody>
@@ -172,6 +183,11 @@
                 <td class="text-end">{{ format_hps_pagu($total['hps']) }}</td>
                 <td class="text-end">{{ moneyFormat($total['nilai_terkontrak']) }}</td>
                 <td class="text-end">{{ moneyFormat($total['efficiency']) }}</td>
+                <td class="text-center">{{ $total['rup_tender'] }}</td>
+                <td class="text-center">{{ $total['rup_terealisasi'] }}</td>
+                <td class="text-center">{{ $total['realisasi_selesai'] }}</td>
+                <td class="text-center">{{ $total['realisasi_berlangsung'] }}</td>
+                <td class="text-center">{{ $total['rup_belum'] }}</td>
               </tr>
             </tfoot>
           </table>

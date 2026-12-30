@@ -268,6 +268,43 @@ return [
                 'table' => 'ekatalog_v6_pakets',
                 'unique_key' => ['order_id'],
             ],
+
+            // RUP PENYEDIA (semua status) + REALISASI RUP/Paket (dashboard)
+            'rup_paket_penyedia_all' => [
+                'path' => 'rup/paket-penyedia',
+                'method' => 'GET',
+                'params' => ['kode_klpd' => 'D264', 'tahun' => '2026', 'limit' => 1000],
+                'supported_years' => [2025, 2026],
+                'filters' => [],
+                'required_fields' => ['kd_rup', 'nama_satker', 'nama_paket', 'pagu', 'metode_pengadaan'],
+                'model' => App\Models\RupPaketPenyedia::class,
+                'table' => 'rup_paket_penyedias',
+                'unique_key' => ['kd_rup'],
+            ],
+
+            'dashboard_realisasi_rup' => [
+                'path' => 'dashboard/realisasi-rup/table',
+                'method' => 'GET',
+                'params' => ['instansi' => 'D264', 'tahun' => '2026', 'limit' => 1000],
+                'supported_years' => [2025, 2026],
+                'filters' => [],
+                'required_fields' => ['kode_rup', 'status_rup'],
+                'model' => App\Models\RealisasiRup::class,
+                'table' => 'realisasi_rups',
+                'unique_key' => ['kode_rup'],
+            ],
+
+            'dashboard_realisasi' => [
+                'path' => 'dashboard/realisasi/table',
+                'method' => 'GET',
+                'params' => ['instansi' => 'D264', 'tahun' => '2026', 'limit' => 1000],
+                'supported_years' => [2025, 2026],
+                'filters' => [],
+                'required_fields' => ['kode_paket', 'status_paket'],
+                'model' => App\Models\RealisasiPaket::class,
+                'table' => 'realisasi_pakets',
+                'unique_key' => ['kode_paket'],
+            ],
         ],
     ],
 ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TenderPengumumanData;
 use App\Models\StrukturAnggaran;
+use App\Services\TenderRupRealisasiSummary;
 use Carbon\Carbon;
 use Spipu\Html2Pdf\Html2Pdf;
 use Illuminate\Http\Request;
@@ -426,6 +427,23 @@ class TenderController extends Controller
             }
         
             $finalData = array_values($data);
+
+            // Ringkasan RUP metode Tender per satker (RUP vs realisasi)
+            $rupSummary = app(TenderRupRealisasiSummary::class)->perSatker($year);
+            $rupFields = TenderRupRealisasiSummary::FIELDS;
+
+            foreach ($rupFields as $field) {
+                $total[$field] = 0;
+            }
+
+            foreach ($finalData as &$row) {
+                $summary = $rupSummary[TenderRupRealisasiSummary::normalizeName($row['name'])] ?? [];
+                foreach ($rupFields as $field) {
+                    $row[$field] = (int) ($summary[$field] ?? 0);
+                    $total[$field] += $row[$field];
+                }
+            }
+            unset($row);
         
             $title = "REALISASI PAKET TENDER\nOPD PROVINSI LAMPUNG\nTAHUN ANGGARAN {$year} S.D TANGGAL " . strtoupper($endDate->translatedFormat('d F Y'));
 

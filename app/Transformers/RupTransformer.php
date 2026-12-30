@@ -67,6 +67,49 @@ class RupTransformer
     }
 
     /**
+     * Transform paket penyedia data (semua status, untuk analisis RUP vs realisasi)
+     */
+    public static function paketPenyediaAll(array $item, $fallbackYear = null): array
+    {
+        return [
+            'kd_rup' => (int) $item['kd_rup'],
+            'tahun_anggaran' => (string) ($item['tahun_anggaran'] ?? ($item['tahun'] ?? ($fallbackYear ?? date('Y')))),
+            'kd_klpd' => $item['kd_klpd'] ?? 'D264',
+            'nama_klpd' => $item['nama_klpd'] ?? null,
+            'jenis_klpd' => $item['jenis_klpd'] ?? null,
+            'kd_satker' => $item['kd_satker'] ?? null,
+            'kd_satker_str' => $item['kd_satker_str'] ?? null,
+            'nama_satker' => $item['nama_satker'] ?? null,
+            'nama_paket' => $item['nama_paket'] ?? null,
+            'pagu' => self::parseNumber($item['pagu'] ?? 0),
+            'kd_metode_pengadaan' => $item['kd_metode_pengadaan'] ?? null,
+            'metode_pengadaan' => $item['metode_pengadaan'] ?? null,
+            'kd_jenis_pengadaan' => $item['kd_jenis_pengadaan'] ?? null,
+            'jenis_pengadaan' => $item['jenis_pengadaan'] ?? null,
+            'status_pradipa' => $item['status_pradipa'] ?? null,
+            'status_pdn' => $item['status_pdn'] ?? null,
+            'status_ukm' => $item['status_ukm'] ?? null,
+            'status_konsolidasi' => $item['status_konsolidasi'] ?? null,
+            'tipe_paket' => $item['tipe_paket'] ?? null,
+            'volume_pekerjaan' => $item['volume_pekerjaan'] ?? null,
+            'urarian_pekerjaan' => $item['uraian_pekerjaan'] ?? null,
+            'tgl_awal_pemilihan' => self::parseDateTime($item['tgl_awal_pemilihan'] ?? null),
+            'tgl_akhir_pemilihan' => self::parseDateTime($item['tgl_akhir_pemilihan'] ?? null),
+            'tgl_awal_kontrak' => self::parseDateTime($item['tgl_awal_kontrak'] ?? null),
+            'tgl_akhir_kontrak' => self::parseDateTime($item['tgl_akhir_kontrak'] ?? null),
+            'tgl_buat_paket' => self::parseDateTime($item['tgl_buat_paket'] ?? null),
+            'tgl_pengumuman_paket' => self::parseDateTime($item['tgl_pengumuman_paket'] ?? null),
+            'nip_ppk' => $item['nip_ppk'] ?? null,
+            'nama_ppk' => $item['nama_ppk'] ?? null,
+            'status_aktif_rup' => (bool) ($item['status_aktif_rup'] ?? false),
+            'status_delete_rup' => (bool) ($item['status_delete_rup'] ?? false),
+            'status_umumkan_rup' => $item['status_umumkan_rup'] ?? null,
+            'status_dikecualikan' => (bool) ($item['status_dikecualikan'] ?? false),
+            'alasan_dikecualikan' => $item['alasan_dikecualikan'] ?? null,
+        ];
+    }
+
+    /**
      * Transform paket swakelola data
      */
     public static function paketSwakelola(array $item, $fallbackYear = null): array

@@ -35,6 +35,7 @@
       <td colspan="4">JENIS PEKERJAAN</td>
       <td colspan="3">JUMLAH</td>
       <td rowspan="2">EFISIENSI</td>
+      <td colspan="5">RUP TENDER</td>
     </tr>
     <tr>
       <td style="font-size: 10px;">KONSTRUKSI</td>
@@ -44,6 +45,11 @@
       <td style="font-size: 10px;">PAGU</td>
       <td style="font-size: 10px;">HPS</td>
       <td style="font-size: 10px;">NILAI TERKONTRAK</td>
+      <td style="font-size: 10px;">RUP</td>
+      <td style="font-size: 10px;">TEREALISASI</td>
+      <td style="font-size: 10px;">SELESAI</td>
+      <td style="font-size: 10px;">BERLANGSUNG</td>
+      <td style="font-size: 10px;">BELUM</td>
     </tr>
     @foreach ($data as $item)
     <tr>
@@ -72,6 +78,11 @@
       <td style="text-align: right;">{{ format_hps_pagu($item['hps']) }}</td>
       <td style="text-align: right;">{{ moneyFormat($item['nilai_terkontrak']) }}</td>
       <td style="text-align: right;">{{ moneyFormat($item['efficiency']) }}</td>
+      <td style="text-align: center;">{{ $item['rup_tender'] }}</td>
+      <td style="text-align: center;">{{ $item['rup_terealisasi'] }}</td>
+      <td style="text-align: center;">{{ $item['realisasi_selesai'] }}</td>
+      <td style="text-align: center;">{{ $item['realisasi_berlangsung'] }}</td>
+      <td style="text-align: center;">{{ $item['rup_belum'] }}</td>
     </tr>
     @endforeach
     <tr>
@@ -86,6 +97,11 @@
       <td style="text-align: right;">{{ format_hps_pagu($total['hps']) }}</td>
       <td style="text-align: right;">{{ moneyFormat($total['nilai_terkontrak']) }}</td>
       <td style="text-align: right;">{{ moneyFormat($total['efficiency']) }}</td>
+      <td style="text-align: center;">{{ $total['rup_tender'] }}</td>
+      <td style="text-align: center;">{{ $total['rup_terealisasi'] }}</td>
+      <td style="text-align: center;">{{ $total['realisasi_selesai'] }}</td>
+      <td style="text-align: center;">{{ $total['realisasi_berlangsung'] }}</td>
+      <td style="text-align: center;">{{ $total['rup_belum'] }}</td>
     </tr>
     
   </table>

@@ -97,6 +97,16 @@ class Kernel extends ConsoleKernel
             ->onSuccess(function () {
                 \Log::info('INAPROC: Rekapitulasi Nasional synced successfully');
             });
+
+        $schedule->command('inaproc:sync-rup-realisasi')
+            ->dailyAt('03:40')
+            ->withoutOverlapping()
+            ->onFailure(function () {
+                \Log::error('INAPROC: RUP & Realisasi sync failed');
+            })
+            ->onSuccess(function () {
+                \Log::info('INAPROC: RUP & Realisasi synced successfully');
+            });
     }
 
     /**

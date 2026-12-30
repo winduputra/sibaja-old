@@ -42,7 +42,6 @@ class InaprocinaproApiClient
         $headers = [
             'Authorization' => 'Bearer ' . $this->bearerToken,
             'Accept' => 'application/json',
-            'Content-Type' => 'application/json',
         ];
 
         try {
@@ -50,7 +49,7 @@ class InaprocinaproApiClient
 
             $response = Http::withHeaders($headers)
                 ->timeout($this->timeout)
-                ->send('GET', $url, ['json' => $this->normalizeParams($params)]);
+                ->send('GET', $url, ['query' => $this->normalizeParams($params)]);
 
             // Increment rate limit counter
             $this->rateLimiter->incrementRequestCount();
